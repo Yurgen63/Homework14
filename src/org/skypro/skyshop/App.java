@@ -1,0 +1,51 @@
+package org.skypro.skyshop;
+
+import org.skypro.skyshop.basket.ProductBasket;
+import org.skypro.skyshop.product.Product;
+
+public class App {
+    public static void main(String[] args) {
+        ProductBasket basket = new ProductBasket();
+        Product product1 = new Product( "Молоко", 50);
+        Product product2 = new Product( "Кефир", 60);
+        Product product3 = new Product( "Ряженка", 70);
+        Product product4 = new Product( "Простокваша", 40);
+        Product product5 = new Product( "Айран", 80);
+        Product product6 = new Product( "Йогурт", 30);
+
+        System.out.println("1. Добавление продуктов в корзину");
+        basket.addProduct(product1);
+        basket.addProduct(product2);
+        basket.addProduct(product3);
+        basket.addProduct(product4);
+        basket.addProduct(product5);
+
+        System.out.println("2. Добавление 6 продукта в корзину");
+        basket.addProduct(product6);
+
+        System.out.println("3. Получение общей стоимости корзины");
+        System.out.println("Общая стоимость: " + basket.getTotalPrice());
+
+        System.out.println("4. Печать содержимого корзины");
+        basket.printBasket();
+
+        System.out.println("5. Поиск товара, который есть в корзине");
+        System.out.println("Есть ли Айран? " + basket.containsProduct("Айран"));
+
+        System.out.println("6. Поиск товара, которого нет в корзине");
+        System.out.println("Есть ли йогурт? " + basket.containsProduct("Йогурт"));
+
+        System.out.println("7. Очистка корзины");
+        basket.cleaningBasket();
+
+        System.out.println("8. Печать содержимого корзины после чистки ");
+        basket.printBasket();
+
+        System.out.println("9. Получение общей стоимости пустой корзины");
+        System.out.println("Общая стоимость: " + basket.getTotalPrice());
+
+        System.out.println("10. Поиск товара, по имени в пустой корзине");
+        System.out.println("Есть ли молоко? " + basket.containsProduct("Молоко"));
+    }
+}
+
