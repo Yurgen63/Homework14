@@ -17,7 +17,8 @@ public class SimpleProduct extends Product {
     public String toString() {
         return " Товар " + getName() + " стоимость = " + price;
     }
-    public boolean isSpecial(){
+
+    public boolean isSpecial() {
         return false;
     }
 }
