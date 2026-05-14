@@ -1,5 +1,6 @@
 package org.skypro.skyshop;
 
+import org.skypro.skyshop.Search.BestResultNotFound;
 import org.skypro.skyshop.Search.SearchEngine;
 import org.skypro.skyshop.Search.Searchable;
 import org.skypro.skyshop.basket.ProductBasket;
@@ -127,6 +128,60 @@ public class App {
         System.out.println(" ===Демонстрация getStringRepresentation() ===");
         System.out.println("Товар: " + product1.getStringRepresentation());
         System.out.println("Статья: " + product1Article.getStringRepresentation());
+
+        System.out.println("=== Демонстрация ловли ошибок ===");
+        try {
+            Product nullName = new SimpleProduct("  ", 40);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        }
+
+        try {
+            Product wrongPrice = new SimpleProduct("Лимонад", 0);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        }
+
+        try {
+            Product wrongBasePrice = new DiscountedProduct("Арбуз", -100, 10);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        }
+
+        try {
+            Product wrongDiscount = new DiscountedProduct("Колбаса", 100, 150);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        }
+
+
+        System.out.println(" 1: Поиск по названию статьи):");
+        try {
+            Searchable bestMatch1 = searchEngine.findBestMatch("молоко");
+            System.out.println("Лучший результат: " + bestMatch1.getStringRepresentation());
+            System.out.println("Тип: " + bestMatch1.getContentType());
+        } catch (
+                BestResultNotFound e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        }
+
+        System.out.println(" 2: Поиск по статье):");
+        try {
+            Searchable bestMatch2 = searchEngine.findBestMatch("жир");
+            System.out.println("Лучший результат: " + bestMatch2.getStringRepresentation());
+            System.out.println("Тип: " + bestMatch2.getContentType());
+        } catch (BestResultNotFound e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        }
+
+        System.out.println(" 3: Поиск не существующего слова :");
+        try {
+            Searchable bestMatch3 = searchEngine.findBestMatch("полка");
+            System.out.println("Лучший результат: " + bestMatch3.getStringRepresentation());
+            System.out.println("Тип: " + bestMatch3.getContentType());
+        } catch (BestResultNotFound e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        }
     }
 
     private static void printSearchResults(Searchable[] results) {

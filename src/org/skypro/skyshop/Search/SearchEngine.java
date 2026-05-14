@@ -35,6 +35,48 @@ public class SearchEngine {
         return results;
     }
 
+    public Searchable findBestMatch(String searchQuery) throws BestResultNotFound {
+        if (count == 0) {
+            throw new BestResultNotFound(searchQuery);
+        }
+
+        Searchable bestMatch = null;
+        int maxOccurrences = -1;
+
+        for (int i = 0; i < count; i++) {
+            Searchable searchable = searchables[i];
+            String searchTerm = searchable.getSearchTerm().toLowerCase();
+            String query = searchQuery.toLowerCase();
+
+            int occurrences = countOccurrences(searchTerm, query);
+
+            if (occurrences > maxOccurrences) {
+                maxOccurrences = occurrences;
+                bestMatch = searchable;
+            }
+        }
+
+        if (maxOccurrences == 0) {
+            throw new BestResultNotFound(searchQuery);
+        }
+        return bestMatch;
+    }
+
+    private int countOccurrences(String text, String substring) {
+        int count = 0;
+        int index = 0;
+        int substringIndex = text.indexOf(substring, index);
+
+        while (substringIndex != -1) {
+            count++;
+            index = substringIndex + substring.length();
+            substringIndex = text.indexOf(substring, index);
+        }
+
+        return count;
+    }
+
+
     public int getCount() {
         return count;
     }
