@@ -1,34 +1,27 @@
 package org.skypro.skyshop.Search;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class SearchEngine {
-    private final Searchable[] searchables;
-    private int count;
+    private final List<Searchable> searchables;
 
     public SearchEngine(int capacity) {
-        this.searchables = new Searchable[capacity];
-        this.count = 0;
+        this.searchables = new ArrayList<>(capacity);
     }
 
     public void add(Searchable searchable) {
-        if (count < searchables.length) {
-            searchables[count] = searchable;
-            count++;
-        } else {
-            System.out.println("Невозможно добавить объект: превышен лимит");
-        }
+        searchables.add(searchable);
     }
 
-    public Searchable[] search(String query) {
-        Searchable[] results = new Searchable[5];
-        int resultCount = 0;
+    public List<Searchable> search(String query) {
+        List<Searchable> results = new ArrayList<>();
 
-        for (int i = 0; i < count && resultCount < 5; i++) {
-            Searchable searchable = searchables[i];
+        for (Searchable searchable : searchables) {
             String searchTerm = searchable.getSearchTerm();
 
             if (searchTerm.toLowerCase().contains(query.toLowerCase())) {
-                results[resultCount] = searchable;
-                resultCount++;
+                results.add(searchable);
             }
         }
 
@@ -36,15 +29,14 @@ public class SearchEngine {
     }
 
     public Searchable findBestMatch(String searchQuery) throws BestResultNotFound {
-        if (count == 0) {
+        if (searchables.isEmpty()) {
             throw new BestResultNotFound(searchQuery);
         }
 
         Searchable bestMatch = null;
         int maxOccurrences = -1;
 
-        for (int i = 0; i < count; i++) {
-            Searchable searchable = searchables[i];
+        for (Searchable searchable : searchables) {
             String searchTerm = searchable.getSearchTerm().toLowerCase();
             String query = searchQuery.toLowerCase();
 
@@ -76,12 +68,11 @@ public class SearchEngine {
         return count;
     }
 
-
     public int getCount() {
-        return count;
+        return searchables.size();
     }
 
-    public int getCapacity() {
-        return searchables.length;
+    public ArrayList<Searchable> getAllSearchables() {
+        return new ArrayList<>(searchables);
     }
 }
