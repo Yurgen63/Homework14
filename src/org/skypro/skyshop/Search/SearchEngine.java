@@ -1,7 +1,6 @@
 package org.skypro.skyshop.Search;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 public class SearchEngine {
     private final List<Searchable> searchables;
@@ -14,7 +13,20 @@ public class SearchEngine {
         searchables.add(searchable);
     }
 
-    public List<Searchable> search(String query) {
+    public Map<String, Searchable> search(String query) {
+        Map<String, Searchable> results = new TreeMap<>();
+
+        for (Searchable searchable : searchables) {
+            String searchTerm = searchable.getSearchTerm();
+
+            if (searchTerm.toLowerCase().contains(query.toLowerCase())) {
+                results.put(searchable.getName(), searchable);
+            }
+        }
+        return results;
+    }
+
+    public List<Searchable> searchAsList(String query) {
         List<Searchable> results = new ArrayList<>();
 
         for (Searchable searchable : searchables) {
@@ -25,9 +37,9 @@ public class SearchEngine {
             }
         }
 
+        results.sort(Comparator.comparing(Searchable::getName));
         return results;
     }
-
     public Searchable findBestMatch(String searchQuery) throws BestResultNotFound {
         if (searchables.isEmpty()) {
             throw new BestResultNotFound(searchQuery);

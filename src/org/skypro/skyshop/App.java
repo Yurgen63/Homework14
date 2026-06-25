@@ -8,6 +8,7 @@ import org.skypro.skyshop.product.*;
 import org.skypro.skyshop.product.SimpleProduct;
 
 import java.util.List;
+import java.util.Map;
 
 public class App {
     public static void main(String[] args) {
@@ -21,7 +22,7 @@ public class App {
 
         Article product1Article = new Article(
                 "Молоко",
-                "Ценный пищевой продукт, содержащий более 100 питательных веществ, включая белки, жир, молочный сахар, минеральные вещества "
+                "Полезный напиток, ценный пищевой продукт, содержащий более 100 питательных веществ, включая белки, жир, молочный сахар, минеральные вещества "
         );
 
         Article product2Article = new Article(
@@ -31,12 +32,12 @@ public class App {
 
         Article product3Article = new Article(
                 "Ряженка",
-                "Кисломолочный напиток, получаемый из коровьего топлёного молока молочнокислым брожением."
+                "Кисломолочный напиток, получаемый из коровьего топлёного молока путём кисломолочного брожением."
         );
 
         Article product4Article = new Article(
                 "Простокваша",
-                "Кисломолочный продукт, образующийся из молока в результате молочнокислого брожения. "
+                "Кисломолочный продукт, образующийся из молока в результате кисломолочного брожения. "
         );
 
         Article product5Article = new Article(
@@ -44,7 +45,7 @@ public class App {
                 "Кисломолочный напиток на основе тураха, катыка или разновидность кефира. "
         );
 
-        System.out.println("***** Демонстрация корзины с использованием списка *****");
+        System.out.println("***** Демонстрация корзины *****");
 
         ProductBasket basket = new ProductBasket();
         System.out.println(" Добавление продуктов в корзину");
@@ -56,27 +57,38 @@ public class App {
         basket.addProduct(product6);
         basket.addProduct(product7);
 
-        System.out.println("В корзине теперь: " + basket.getProductCount() + " товаров");
+        System.out.println(" Уникальных имен товаров: " + basket.getUniqueProductNamesCount());
+        System.out.println(" Всего товаров: " + basket.getTotalProductCount());
+
 
         System.out.println("Печать содержимого корзины:");
         basket.printContents();
 
-        System.out.println("\n Демонстрация метода removeProductsByName(): ");
+        System.out.println(" Демонстрация метода removeProductsByName(): ");
 
-        System.out.println("Удаление продукта 'Йогурт':");
-        List<Product> removedProducts = basket.removeProductsByName("Йогурт");
+        System.out.println(" Получение товаров по имени:");
+        System.out.println(" Товары с именем 'Йогурт':");
+        List<Product> yogurt = basket.getProductsByName("Йогурт");
+        for (Product yogurt1 : yogurt) {
+            System.out.println("   - " + yogurt1.toString());
+        }
+        System.out.println("   Найдено: " + yogurt.size() + " товаров");
 
-        if (!removedProducts.isEmpty()) {
-            System.out.println("Удаленные продукты:");
-            for (Product product : removedProducts) {
-                System.out.println(" - " + product.toString());
+        // Удаляем существующий продукт
+        System.out.println(" Удаление всех товаров 'Йогурт':");
+        List<Product> removedYogurt = basket.removeProductsByName("Йогурт");
+
+        if (!removedYogurt.isEmpty()) {
+            System.out.println(" Удаленные товары:");
+            for (Product yogurt1 : removedYogurt) {
+                System.out.println("   - " + yogurt1.toString());
             }
-            System.out.println("Удалено товаров: " + removedProducts.size());
+            System.out.println(" Удалено товаров: " + removedYogurt.size());
         } else {
-            System.out.println("Список пуст - товары не найдены");
+            System.out.println(" Список пуст - товары не найдены");
         }
 
-        System.out.println("Содержимое корзины после удаления:");
+        System.out.println("\n   Содержимое корзины после удаления товаров:");
         basket.printContents();
 
         System.out.println("Удаление несуществующего продукта 'Хлеб':");
@@ -91,10 +103,10 @@ public class App {
             System.out.println("Список пуст - товары не найдены");
         }
 
-        System.out.println("\n Содержимое корзины после попытки удаления несуществующего товара:");
+        System.out.println(" Содержимое корзины после попытки удаления несуществующего товара:");
         basket.printContents();
 
-        System.out.println("\n *****Демонстрация поискового движка с использованием списка *****");
+        System.out.println(" ***** Демонстрация поискового движка *****");
         SearchEngine searchEngine = new SearchEngine(20);
 
         System.out.println("Добавляем товары в поисковик");
@@ -119,64 +131,50 @@ public class App {
 
         System.out.println("Демонстрация поиска");
 
-        System.out.println("Поиск по слову 'молоко' ");
-        List<Searchable> results1 = searchEngine.search("молоко");
-        System.out.println("Найдено результатов: " + results1.size());
-        for (int i = 0; i < results1.size(); i++) {
-            System.out.println("   " + (i + 1) + ". " + results1.get(i).getStringRepresentation());
+        System.out.println("Поиск по слову 'молока' ");
+        Map<String, Searchable> results1 = searchEngine.search("молока");
+        System.out.println(" Найдено результатов: " + results1.size());
+        int counter = 1;
+        for (Map.Entry<String, Searchable> entry : results1.entrySet()) {
+            System.out.println("   " + counter + ". Имя: " + entry.getKey() +
+                    " | Тип: " + entry.getValue().getContentType());
+            counter++;
         }
 
-        System.out.println("Поиск по слову 'кефир' ");
-        List<Searchable> results2 = searchEngine.search("кефир");
-        System.out.println("Найдено результатов: " + results1.size());
-        for (int i = 0; i < results2.size(); i++) {
-            System.out.println("   " + (i + 1) + ". " + results2.get(i).getStringRepresentation());
+        System.out.println("Поиск по слову 'кисломолочный' ");
+        Map<String, Searchable> results2 = searchEngine.search("кисломолочный");
+        System.out.println(" Найдено результатов: " + results2.size());
+
+        counter = 1;
+        for (Map.Entry<String, Searchable> entry : results2.entrySet()) {
+            System.out.println("   " + counter + ". Имя: " + entry.getKey() +
+                    " | Тип: " + entry.getValue().getContentType());
+            counter++;
         }
 
-        System.out.println("Поиск по слову 'ряженка' ");
-        List<Searchable> results3 = searchEngine.search("ряженка");
-        System.out.println("Найдено результатов: " + results1.size());
-        for (int i = 0; i < results3.size(); i++) {
-            System.out.println("   " + (i + 1) + ". " + results3.get(i).getStringRepresentation());
+        System.out.println("Поиск по несуществующему слову 'фыв' ");
+        Map<String, Searchable> results3 = searchEngine.search("автомобиль");
+        System.out.println(" Найдено результатов: " + results3.size());
+        if (results3.isEmpty()) {
+            System.out.println(" Ничего не найдено");
         }
 
-        System.out.println("Поиск по слову 'фыв' (нет результатов) ");
-        List<Searchable> results4 = searchEngine.search("фыв");
-        System.out.println("   Найдено результатов: " + results4.size());
-        if (results4.isEmpty()) {
-            System.out.println("   Ничего не найдено");
+        System.out.println(" Демонстрация обратной совместимости (searchAsList):");
+        System.out.println(" Поиск по слову 'напиток' (в виде списка, отсортированного по имени):");
+        List<Searchable> listResults = searchEngine.searchAsList("напиток");
+        System.out.println(" Найдено результатов: " + listResults.size());
+
+        for (int i = 0; i < listResults.size(); i++) {
+            Searchable item = listResults.get(i);
+            System.out.println("   " + (i + 1) + ". " + item.getStringRepresentation());
         }
 
-        System.out.println("\n Тестирование метода findBestMatch():");
-
-        System.out.println("Поиск лучшего результата для 'Кисломолочный':");
-        try {
-            Searchable bestMatch = searchEngine.findBestMatch("Кисломолочный");
-            System.out.println("Лучший результат: " + bestMatch.getStringRepresentation());
-        } catch (BestResultNotFound e) {
-            System.out.println("Ошибка: " + e.getMessage());
+        System.out.println(" Получение всех уникальных имен из корзины:");
+        List<String> allProductNames = basket.getAllProductNames();
+        System.out.println(" Уникальные имена товаров в корзине (отсортированные):");
+        for (String name : allProductNames) {
+            System.out.println("   - " + name);
         }
-
-        System.out.println("\n *****  Работа с большим количеством товаров *****");
-
-        ProductBasket largeBasket = new ProductBasket();
-
-        for (int i = 1; i <= 13; i++) {
-            largeBasket.addProduct(new SimpleProduct("Товар " + i, 10 * i));
-        }
-
-        System.out.println("В корзину добавлено " + largeBasket.getProductCount() + " товаров");
-        System.out.println("Общая стоимость: " + largeBasket.getTotalPrice() + " руб.");
-
-        System.out.println("\n Удаление товаров с 1 по 3:");
-        int totalRemoved = 0;
-        for (int i = 1;  i <= 3; i++) {
-            List<Product> removed = largeBasket.removeProductsByName("Товар " + i);
-            totalRemoved += removed.size();
-        }
-        System.out.println("Удалено товаров: " + totalRemoved);
-        System.out.println("Осталось товаров: " + largeBasket.getProductCount());
-        System.out.println("Новая общая стоимость: " + largeBasket.getTotalPrice() + " руб.");
     }
 }
 
