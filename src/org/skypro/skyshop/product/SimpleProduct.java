@@ -5,10 +5,16 @@ public class SimpleProduct extends Product {
 
     public SimpleProduct(String name, int price) {
         super(name);
-        if (price <= 0) {
-            throw new IllegalArgumentException("Цена простого продукта должна быть строго больше 0. Передано: " + price);
-        }
+        validatePrice(price);
         this.price = price;
+    }
+
+    private void validatePrice(int price) {
+        if (price <= 0) {
+            throw new IllegalArgumentException(
+                    "Цена товара должна быть строго больше 0. Получено: " + price
+            );
+        }
     }
 
     @Override

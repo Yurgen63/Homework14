@@ -6,17 +6,22 @@ public class FixPriceProduct extends Product {
     public FixPriceProduct(String name) {
         super(name);
     }
-
+    @Override
     public int getPrice(){
         return FIXED_PRICE;
     }
 
-    @Override
-    public String toString() {
-        return getName() + " Фиксированная цена : " + FIXED_PRICE;
+    public static int getFixedPrice() {
+        return FIXED_PRICE;
     }
 
-    public boolean isSpecial(){
+    @Override
+    public boolean isSpecial() {
         return true;
+    }
+
+    @Override
+    public String toString() {
+        return getName() + ": Фиксированная цена " + getFixedPrice();
     }
 }

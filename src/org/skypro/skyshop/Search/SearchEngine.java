@@ -3,24 +3,24 @@ package org.skypro.skyshop.Search;
 import java.util.*;
 
 public class SearchEngine {
-    private final List<Searchable> searchables;
+    private final Set<Searchable> searchables;
 
     public SearchEngine(int capacity) {
-        this.searchables = new ArrayList<>(capacity);
+        this.searchables = new HashSet<>();
     }
 
     public void add(Searchable searchable) {
         searchables.add(searchable);
     }
 
-    public Map<String, Searchable> search(String query) {
-        Map<String, Searchable> results = new TreeMap<>();
+    public Set<Searchable> search(String query) {
+        Set<Searchable> results = new TreeSet<>(new SearchableNameLengthComparator());
 
         for (Searchable searchable : searchables) {
             String searchTerm = searchable.getSearchTerm();
 
             if (searchTerm.toLowerCase().contains(query.toLowerCase())) {
-                results.put(searchable.getName(), searchable);
+                results.add(searchable);
             }
         }
         return results;
