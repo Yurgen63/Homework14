@@ -1,6 +1,7 @@
 package org.skypro.skyshop.Search;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class SearchEngine {
     private final Set<Searchable> searchables;
@@ -14,56 +15,33 @@ public class SearchEngine {
     }
 
     public Set<Searchable> search(String query) {
-        Set<Searchable> results = new TreeSet<>(new SearchableNameLengthComparator());
-
-        for (Searchable searchable : searchables) {
-            String searchTerm = searchable.getSearchTerm();
-
-            if (searchTerm.toLowerCase().contains(query.toLowerCase())) {
-                results.add(searchable);
-            }
-        }
-        return results;
+        return searchables.stream()
+                .filter(searchable -> searchable.getSearchTerm().toLowerCase().contains(query.toLowerCase()))
+                .collect(Collectors.toCollection(() -> new TreeSet<>(new SearchableNameLengthComparator())));
     }
 
     public List<Searchable> searchAsList(String query) {
-        List<Searchable> results = new ArrayList<>();
-
-        for (Searchable searchable : searchables) {
-            String searchTerm = searchable.getSearchTerm();
-
-            if (searchTerm.toLowerCase().contains(query.toLowerCase())) {
-                results.add(searchable);
-            }
-        }
-
-        results.sort(Comparator.comparing(Searchable::getName));
-        return results;
+        return searchables.stream()
+                .filter(searchable -> searchable.getSearchTerm().toLowerCase().contains(query.toLowerCase()))
+                .sorted(new SearchableNameLengthComparator())
+                .collect(Collectors.toList());
     }
+
     public Searchable findBestMatch(String searchQuery) throws BestResultNotFound {
         if (searchables.isEmpty()) {
             throw new BestResultNotFound(searchQuery);
         }
 
-        Searchable bestMatch = null;
-        int maxOccurrences = -1;
+        String query = searchQuery.toLowerCase();
 
-        for (Searchable searchable : searchables) {
-            String searchTerm = searchable.getSearchTerm().toLowerCase();
-            String query = searchQuery.toLowerCase();
-
-            int occurrences = countOccurrences(searchTerm, query);
-
-            if (occurrences > maxOccurrences) {
-                maxOccurrences = occurrences;
-                bestMatch = searchable;
-            }
-        }
-
-        if (maxOccurrences == 0) {
-            throw new BestResultNotFound(searchQuery);
-        }
-        return bestMatch;
+        return searchables.stream()
+                .max((s1, s2) -> {
+                    int occurrences1 = countOccurrences(s1.getSearchTerm().toLowerCase(), query);
+                    int occurrences2 = countOccurrences(s2.getSearchTerm().toLowerCase(), query);
+                    return Integer.compare(occurrences1, occurrences2);
+                })
+                .filter(searchable -> countOccurrences(searchable.getSearchTerm().toLowerCase(), query) > 0)
+                .orElseThrow(() -> new BestResultNotFound(searchQuery));
     }
 
     private int countOccurrences(String text, String substring) {

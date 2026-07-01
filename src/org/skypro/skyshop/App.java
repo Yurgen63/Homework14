@@ -5,8 +5,10 @@ import org.skypro.skyshop.Search.Searchable;
 import org.skypro.skyshop.basket.ProductBasket;
 import org.skypro.skyshop.product.*;
 import org.skypro.skyshop.product.SimpleProduct;
+
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public class App {
     public static void main(String[] args) {
@@ -77,75 +79,72 @@ public class App {
 
         int counter = 1;
         for (Searchable item : results1) {
-            String name = item.getName();
-            System.out.println("   " + counter + ". \"" + name + "\" (длина: " + name.length() + " симв.) - " + item.getContentType());
+            System.out.println("   " + counter + ". \"" + item.getName() + "\" (длина: " + item.getName().length() + " симв.) - " + item.getContentType());
             counter++;
         }
 
         System.out.println("Поиск по слову 'ряженка' ");
         Set<Searchable> results2 = searchEngine.search("ряженка");
-        System.out.println("   Найдено результатов: " + results2.size());
+        System.out.println("Найдено результатов: " + results2.size());
 
         counter = 1;
         for (Searchable item : results2) {
-            String name = item.getName();
-            System.out.println("   " + counter + ". \"" + name + "\" (длина: " + name.length() + " симв.) - " + item.getContentType());
+            System.out.println("   " + counter + ". \"" + item.getName() + "\" (длина: " + item.getName().length() + " симв.) - " + item.getContentType());
             counter++;
         }
 
-        System.out.println("Поиск по слову 'напиток' :");
-        Set<Searchable> results3 = searchEngine.search("напиток");
-        System.out.println(" Найдено результатов: " + results3.size());
-
-        counter = 1;
-        for (Searchable item : results3) {
-            String name = item.getName();
-            System.out.println("   " + counter + ". \"" + name + "\" (длина: " + name.length() + " симв.) - " + item.getContentType());
-
-            if (item.getContentType().equals("ARTICLE")) {
-                String content = item.getSearchTerm();
-                if (content.length() > 60) {
-                    System.out.println("      " + content.substring(0, 60) + "...");
-                }
-            }
-            counter++;
-        }
-
-        // Часть 3: Демонстрация equals/hashCode
-        System.out.println(" Демонстрация работы equals/hashCode ");
-
-        System.out.println(" Проверка equals для продуктов:");
-        Product milk1 = new SimpleProduct("Молоко", 100);
-        Product milk2 = new SimpleProduct("Молоко", 80);
-        Product milk3 = new SimpleProduct("Молоко пастеризованное", 70);
-
-        System.out.println(" milk1.equals(milk2): " + milk1.equals(milk2) + " (должно быть true - одинаковые имена)");
-        System.out.println(" milk1.equals(milk3): " + milk1.equals(milk3) + " (должно быть false - разные имена)");
-
-        System.out.println("Проверка equals для статей:");
-        Article article1 = new Article("Заголовок", "Текст статьи");
-        Article article2 = new Article("Заголовок", "Другой текст");
-        Article article3 = new Article("Другой заголовок", "Текст статьи");
-
-        System.out.println(" article1.equals(article2): " + article1.equals(article2) + " (должно быть true - одинаковые заголовки)");
-        System.out.println(" article1.equals(article3): " + article1.equals(article3) + " (должно быть false - разные заголовки)");
-
-        System.out.println("Проверка hashCode:");
-        System.out.println(" hashCode(milk1): " + milk1.hashCode());
-        System.out.println(" hashCode(milk2): " + milk2.hashCode() + " (должен быть одинаковым)");
-        System.out.println(" hashCode(milk3): " + milk3.hashCode() + " (должен отличаться)");
-
-
-        System.out.println(" Проверка обратной совместимости корзины ");
-
+        System.out.println("Демонстрация корзины ");
         ProductBasket basket = new ProductBasket();
         basket.addProduct(product1);
         basket.addProduct(product2);
         basket.addProduct(product3);
         basket.addProduct(product4);
+        basket.addProduct(product5);
+        basket.addProduct(product6);
+        System.out.println("Уникальных имен товаров: " + basket.getUniqueProductNamesCount());
+        System.out.println("Всего товаров: " + basket.getTotalProductCount());
 
-        System.out.println("Содержимое корзины:");
+        System.out.println("Печать содержимого корзины:");
         basket.printContents();
+
+        System.out.println("Проверка методов корзины:");
+        System.out.println("Общая стоимость: " + basket.getTotalPrice() + " руб.");
+        System.out.println("Содержит 'Кефир': " + basket.containsProduct("Кефир"));
+        System.out.println("Содержит 'Хлеб': " + basket.containsProduct("Хлеб"));
+
+        System.out.println("Получение всех товаров:");
+        List<Product> allProducts = basket.getAllProducts();
+        System.out.println("Всего товаров в корзине: " + allProducts.size());
+        System.out.println("Первые 3 товара в корзине:");
+        allProducts.stream().limit(3).forEach(p -> System.out.println("   - " + p.getName()));
+
+        System.out.println("Удаление товаров по имени:");
+        System.out.println("Удаляем 'Кефир':");
+        List<Product> removed = basket.removeProductsByName("Кефир");
+        System.out.println("Удалено товаров: " + removed.size());
+
+        System.out.println("Содержимое корзины после удаления:");
+        basket.printContents();
+
+        System.out.println("Сортировка товаров по цене:");
+        basket.getAllProducts().stream()
+                .sorted((p1, p2) -> Integer.compare(p2.getPrice(), p1.getPrice()))
+                .limit(3)
+                .forEach(p -> System.out.println("   " + p.getName() + ": " + p.getPrice() + " руб."));
+
+        System.out.println("Фильтр товаров дешевле 55 руб.:");
+        long expensiveCount = basket.getAllProducts().stream()
+                .filter(p -> p.getPrice() < 55)
+                .count();
+        System.out.println("Товаров дешевле 55 руб.: " + expensiveCount);
+
+        System.out.println("Группировка товаров по типу (Special/Regular):");
+        basket.getAllProducts().stream()
+                .collect(Collectors.groupingBy(
+                        p -> p.isSpecial() ? "Специальные" : "Обычные",
+                        Collectors.counting()
+                ))
+                .forEach((type, count) -> System.out.println("   " + type + ": " + count));
 
     }
 }

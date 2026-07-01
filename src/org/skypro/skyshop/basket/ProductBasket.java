@@ -3,6 +3,7 @@ package org.skypro.skyshop.basket;
 import org.skypro.skyshop.product.Product;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class ProductBasket {
     private final Map<String, List<Product>> productsMap;
@@ -21,30 +22,21 @@ public class ProductBasket {
         List<Product> removedProducts = productsMap.remove(name);
         return removedProducts != null ? removedProducts : new ArrayList<>();
     }
+
     public List<Product> getProductsByName(String name) {
         return productsMap.getOrDefault(name, new ArrayList<>());
     }
 
     public int getTotalPrice() {
-        int total = 0;
-        for (List<Product> productList : productsMap.values()) {
-            for (Product product : productList) {
-                total += product.getPrice();
-            }
-        }
-        return total;
+        return getAllProductsStream()
+                .mapToInt(Product::getPrice)
+                .sum();
     }
 
-    public int countSpecialProducts() {
-        int count = 0;
-        for (List<Product> productList : productsMap.values()) {
-            for (Product product : productList) {
-                if (product.isSpecial()) {
-                    count++;
-                }
-            }
-        }
-        return count;
+    private long getSpecialCount() {
+        return getAllProductsStream()
+                .filter(Product::isSpecial)
+                .count();
     }
 
     public void printContents() {
@@ -53,16 +45,15 @@ public class ProductBasket {
             return;
         }
 
-        for (Map.Entry<String, List<Product>> entry : productsMap.entrySet()) {
-            String productName = entry.getKey();
-            List<Product> products = entry.getValue();
-
-            for (Product product : products) {
-                System.out.println(product.toString());
-            }
-        }
+        getAllProductsStream()
+                .forEach(System.out::println);
         System.out.println("Итого: " + getTotalPrice());
-        System.out.println("Специальных товаров: " + countSpecialProducts());
+        System.out.println("Специальных товаров: " + getSpecialCount());
+    }
+
+    private java.util.stream.Stream<Product> getAllProductsStream() {
+        return productsMap.values().stream()
+                .flatMap(Collection::stream);
     }
 
     public boolean containsProduct(String productName) {
@@ -74,28 +65,16 @@ public class ProductBasket {
     }
 
     public int getTotalProductCount() {
-        int total = 0;
-
-        for (List<Product> productList : productsMap.values()) {
-            total += productList.size();
-        }
-
-        return total;
+        return (int) getAllProductsStream().count();
     }
-
 
     public void clear() {
         productsMap.clear();
     }
 
     public List<Product> getAllProducts() {
-        List<Product> allProducts = new ArrayList<>();
-
-        for (List<Product> productList : productsMap.values()) {
-            allProducts.addAll(productList);
-        }
-
-        return allProducts;
+        return getAllProductsStream()
+                .collect(Collectors.toList());
     }
 
     public List<String> getAllProductNames() {
